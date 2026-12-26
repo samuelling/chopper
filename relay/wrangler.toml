@@ -2,10 +2,11 @@ name = "ashland-relay"
 main = "worker.js"
 compatibility_date = "2026-06-01"
 
-# Pages and apps that may connect: the web game, the iPhone/iPad app (Capacitor) and the Mac/Windows app (Electron).
+# Who may connect: the web game and the downloaded Mac/Windows app (Electron).  Not the iPhone/iPad app from the App
+# Store (capacitor://localhost): that one is solo, on purpose.
 # "http://localhost:*" matches any port.
 [vars]
-ORIGINS = "https://samuelling.github.io https://linglab.org capacitor://localhost app://ashland http://localhost:* http://127.0.0.1:*"
+ORIGINS = "https://samuelling.github.io https://linglab.org app://ashland http://localhost:* http://127.0.0.1:*"
 
 [[durable_objects.bindings]]
 name = "ROOMS"

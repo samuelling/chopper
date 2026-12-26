@@ -1,7 +1,7 @@
 {
   "name": "ashland-desktop",
   "productName": "Ashland",
-  "version": "1.0.0",
+  "version": "0.9.0",
   "description": "Ashland, packaged for Mac and Windows.",
   "private": true,
   "main": "main.cjs",
@@ -67,8 +67,7 @@
       "provisioningProfile": "build/embedded.provisionprofile",
       "extendInfo": {
         "ITSAppUsesNonExemptEncryption": false,
-        "ElectronTeamID": "Y4HDFDP479",
-        "NSMicrophoneUsageDescription": "Talk with the friends you are playing with. The microphone is only on while you turn it on in Play together."
+        "ElectronTeamID": "Y4HDFDP479"
       }
     }
   }

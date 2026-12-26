@@ -85,28 +85,29 @@ separate sandboxed `mas` build target, which can come later). Steam charges $100
 
 1. **Now, free:** the home-screen web app above. There is no store, review or fee, and it updates itself whenever there
    is a connection.
-2. **The App Store: the Xcode project is ready** in `packaging/ipad/` (Capacitor 8). It is landscape only, fullscreen,
-   with the status bar hidden, the Ashland icon and a dark launch screen. Its bundle ID is `org.megazine.ashland` (change
-   it in Xcode if you want your own), and it declares no non-exempt encryption, so there is no export paperwork. Links
-   open in an in-app Safari sheet. On your Mac:
+2. **The App Store: out since November 25, 2026** as [Ashland State Park](https://apps.apple.com/us/app/id6839325605)
+   (version 1.0, build 1, free, iPhone and iPad). An update needs a higher version than that. The Xcode project is in
+   `packaging/ipad/` (Capacitor 8). It is landscape only, fullscreen, with the status bar hidden, the Ashland icon and a
+   dark launch screen. Its bundle ID is `com.samuelling.ashland`, and it declares no non-exempt encryption, so there is
+   no export paperwork. Links open in an in-app Safari sheet. On your Mac:
 
        cd packaging/ipad && npm install
        npm run sync        # builds dist/ and copies it into the Xcode project
        npm run open        # opens it in Xcode: pick your team under Signing, then run it on an iPad or archive it
 
-   The project was generated and checked here, but not built: that needs Xcode. Run `npm run sync` again whenever the
-   game changes. The game is free, so there is no in-app purchase work.
+   Building it needs Xcode. Run `npm run sync` again whenever the game changes. The game is free, so there is no in-app purchase work.
 
 Things to check on a real iPad: frame rate on older models (`setPixelRatio` in `main.js` caps tablets at 1.4), audio
 starting on the first tap, and pointer lock with a trackpad in keyboard-and-mouse mode.
 
 ## Play together in the apps
 
-Play together needs the microphone and the network. The iPhone/iPad app's `Info.plist` has `NSMicrophoneUsageDescription`; the Mac apps get it through `extendInfo` in `packaging/electron/package.json`, with `com.apple.security.device.audio-input` in both entitlements files and `com.apple.security.network.client` in the sandboxed Mac App Store one. The privacy manifest still declares no collected data: names and positions pass through the relay in real time and are not stored, and voices go device to device. The App Store privacy answers stay "Data Not Collected". `privacy.html` and `support.html` describe it.
-
-For App Review: invite-only parks (a link or an eight-character code), voice only (no text chat), mute and block per player, a report link (email) in the panel, and the contact address on the support page (Guideline 1.2). A note for the reviewer:
-
-> Play together (title screen or ☰ menu) lets up to six people share one park. To try it on one device: Play together → Open my park shows a code; on a second device or in a browser at samuelling.github.io/chopper, open Play together, enter the code and press Join. MIC turns on voice chat (it is off by default and turns off in the background). Parks are private: only people with the code can join. Each player can be muted or blocked from the panel.
+- **App Store (iPhone, iPad, and a Mac App Store build if there ever is one): no.** Those copies stay solo. The game
+  leaves Play together out by itself (`PLATFORM.store`), so an update can be built from `main` as usual, with no
+  microphone permission, no network entitlement and the same "Data Not Collected" answers.
+- **The downloaded Mac app (.dmg): ready, from the next build on.** It has the microphone permission
+  (`NSMicrophoneUsageDescription` in `packaging/electron/package.json`, `com.apple.security.device.audio-input` in
+  `entitlements.mac.plist`). The .dmg that is out now was built in November, before Play together.
 
 ## Before a release
 

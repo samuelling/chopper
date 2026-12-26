@@ -1615,11 +1615,14 @@ async function boot() {
   const render = drawFrame;
   // Clear and level a circular building site on demand (hook for the future building mechanic).
   const buildSite = (x, z, r, opts) => { const y = flattenArea(x, z, r, opts); chunks.clearArea(x, z, r + 2); return y; };
-  together = new Together({ scene, camera, player, chunks, fire, poachers, careActs, lake, audio, ui, groundY,
-    state: () => ({ interlude: interludeOn, mode: player.boat ? 'boat' : player.ropeCtl ? 'rope' : hammock.lying ? 'hammock' : droneOn ? 'drone' : player.swimming ? 'swim' : player.sitting ? 'sit' : 'walk' }) });
-  touch.onTalk = () => together.setMic(!together.mic);
-  if (together.guest) document.querySelectorAll('[data-restart], [data-seasons]').forEach((e) => { e.style.display = 'none'; });   // not a guest's to restart or reseason
-  if (together.guest) { const pl = document.getElementById('placeline'); if (pl) pl.textContent = `Visiting ${together.visit.hostName ? together.visit.hostName + '\u2019s' : 'a friend\u2019s'} park \u00b7 Ashland State Park`; }
+  // Play together is for the web game (and the downloaded Mac app).  Copies from the App Store stay solo.
+  if (!PLATFORM.store) {
+    together = new Together({ scene, camera, player, chunks, fire, poachers, careActs, lake, audio, ui, groundY,
+      state: () => ({ interlude: interludeOn, mode: player.boat ? 'boat' : player.ropeCtl ? 'rope' : hammock.lying ? 'hammock' : droneOn ? 'drone' : player.swimming ? 'swim' : player.sitting ? 'sit' : 'walk' }) });
+    touch.onTalk = () => together.setMic(!together.mic);
+    if (together.guest) document.querySelectorAll('[data-restart], [data-seasons]').forEach((e) => { e.style.display = 'none'; });   // not a guest's to restart or reseason
+    if (together.guest) { const pl = document.getElementById('placeline'); if (pl) pl.textContent = `Visiting ${together.visit.hostName ? together.visit.hostName + '\u2019s' : 'a friend\u2019s'} park \u00b7 Ashland State Park`; }
+  }
   window.chopper = { together, noticeboard, atmosphere, datacenter, rareplants, clydeNudge, hammock, migrants, waterlife, pad, gog, nightlife, fire, poachers, legends, skipping, forage, sky, birding, cairns, caches, disc, rope, drone, explore, plants, fox, phone, togglePhone, boat, fishing, embark, disembark, careActs, weather, critters, flyers, deer, discoveries, GUIDE, setCameraMode, structures, CARE, PRESSURE, audio, birds, snowTrail, buildSite, flattenArea, editTerrain, MOBILE, touch, render, THREE, scene, camera, renderer, player, chunks, lake, atmosphere, landmarks, water, wildlife, squirrels, fx, step, groundY, sdfAt, setMood };
   window.__ready = true;
   if (!params.has('manual')) requestAnimationFrame(frame);

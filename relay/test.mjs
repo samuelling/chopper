@@ -63,6 +63,9 @@ again.out({ t: 'hello', name: 'Sam', host: true, token: 'abcdefghijklmnop1234' }
 ok((await again.next((m) => m.t === 'you')).host === true, 'the owner reopening the park takes it over');
 const kicked = await new Promise((r) => back.on('close', (c) => r(c)));
 ok(kicked === 4001, 'the stale host is let go');
+// copies from the App Store are solo: the iPhone/iPad app's origin is not let in
+const refused = await new Promise((r) => { const w = new WebSocket(`${BASE}/ws?room=${room}`, { headers: { Origin: 'capacitor://localhost' } }); w.on('open', () => { w.close(); r(false); }); w.on('unexpected-response', (q, s) => r(s.statusCode === 403)); w.on('error', () => {}); });
+ok(refused, 'the App Store app is not let in');
 const more = []; for (let i = 0; i < 3; i++) { const w = await open(); await w.next((m) => m.t === 'welcome'); more.push(w); }
 const full = await open();
 const code = await new Promise((r) => full.on('close', (c) => r(c)));

@@ -45,6 +45,10 @@
   .overlay.hidden { display:none; }
   #title, #seasoncard { background: linear-gradient(rgba(20,12,16,.18), rgba(20,12,16,.62)); }
   #paused { overflow-y:auto; justify-content:flex-start; padding:24px 0 40px; }
+  @media (min-height: 521px) {   /* centred when it fits; when it does not (a laptop), it starts at the top instead of losing the name off the top edge */
+    #title { justify-content:flex-start; padding:20px 0 32px; }
+    #title::before { content:''; margin-top:auto; } #title::after { content:''; margin-bottom:auto; }
+  }
   h1 { font-size: clamp(54px, 11vw, 120px); letter-spacing:.06em; margin:0; color:var(--paper); text-shadow: 0 4px 0 var(--sh1), 0 8px 0 var(--sh2); font-weight:900; }
   .sub { margin:22px 0 4px; font-size:clamp(15px,2.2vw,20px); letter-spacing:.28em; text-transform:uppercase; color:var(--gold); }
   .place { opacity:.8; font-style:italic; margin-bottom:28px; }

@@ -138,7 +138,7 @@ export class Together {
       const o = document.getElementById(host); if (!o) continue;
       const b = document.createElement('div'); b.className = 'fsbtn tgopen'; b.textContent = 'Play together';
       b.addEventListener('click', (e) => { e.stopPropagation(); this.open(); });
-      (o.querySelector('[data-fullscreen]') || o.querySelector('.go'))?.after(b);
+      o.querySelector('.go')?.after(b);                       // straight under Begin / Resume, so a phone shows it without scrolling
     }
     // name tags over the others, and a little chip saying who is here
     this.tags = document.createElement('div'); this.tags.id = 'rangers'; document.body.append(this.tags);
@@ -190,10 +190,10 @@ export class Together {
     for (const k of Object.keys(prefs.parks)) if (k !== code && Object.keys(prefs.parks).length > 8) delete prefs.parks[k];
     this.code = code; this.isHost = true; this.guest = false;
     history.replaceState(null, '', location.pathname + location.search + '#r-' + code);
-    this.connect();
+    this.first = 'open'; this.connect();
   }
   join(code) {
-    prefs.name = this.name(); savePrefs();
+    prefs.name = this.name(); savePrefs(); this.first = 'join';
     if (prefs.parks[code]) { this.code = code; this.isHost = true; history.replaceState(null, '', location.pathname + location.search + '#r-' + code); return this.connect(); }
     this.code = code; this.isHost = false; this.joining = true;
     history.replaceState(null, '', location.pathname + location.search + '#r-' + code);
@@ -217,11 +217,15 @@ export class Together {
     s.onclose = (e) => {
       if (this.ws !== s) return; const was = this.online;
       if (e.code === 4001) return this._fail('Your park was opened on another device, so it closed here.');
+      if (this.first) {                                          // never got in: say so now (and forget a park that never opened)
+        if (this.first === 'open') { delete prefs.parks[this.code]; savePrefs(); this.code = null; this.isHost = false; history.replaceState(null, '', location.pathname + location.search); }
+        return this._fail(e.code === 4009 ? `That park is full (${MAX} rangers at most).` : 'Shared parks can\u2019t be reached right now. Check the connection, or try again later. Your own park is fine.');
+      }
       if (!this.leaving && (was || this.isHost || this.guest) && this.retries < 8) { this._drop(); this.ws = null; this.online = false; this.retries++; this.msg('Reconnecting\u2026'); this.refresh(); this._retry = setTimeout(() => this.connect(), 1200 * this.retries); return; }
       this._fail(e.code === 4009 ? `That park is full (${MAX} rangers at most).` : was ? 'Disconnected.' : "Couldn't reach the park server. Check the connection and try again.");
     };
   }
-  _fail(t) { this._close(); this.msg(t); this.joining = false; this.refresh(); }
+  _fail(t) { this._close(); this.msg(t); this.joining = false; this.first = null; this.refresh(); }
   _close() { clearTimeout(this._retry); const s = this.ws; this.ws = null; this.online = false; this.id = null; this._drop(); if (s) { s.onclose = null; try { s.close(); } catch {} } this.setMic(false); this.refresh(); }
   _drop() { for (const q of [...this.peers.values()]) this._dropPeer(q.id); }
   send(o) { if (this.ws && this.ws.readyState === 1) this.ws.send(JSON.stringify(o)); }
@@ -231,7 +235,7 @@ export class Together {
     const q = m.from && this.peers.get(m.from);
     switch (m.t) {
       case 'welcome':
-        this.id = m.id; this.online = true; this.retries = 0; this.hostId = m.host; this.lastSent = null;
+        this.id = m.id; this.online = true; this.retries = 0; this.first = null; this.hostId = m.host; this.lastSent = null;
         for (const p of m.peers) this._addPeer(p, true);
         this._hello(); this.msg(''); this.refresh();
         break;
