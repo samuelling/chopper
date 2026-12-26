@@ -2,3 +2,4 @@ node_modules/
 shots/
 *.log
 dist/
+.wrangler/
