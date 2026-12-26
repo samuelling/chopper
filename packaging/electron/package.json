@@ -44,10 +44,7 @@
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
-      "notarize": true,
-      "extendInfo": {
-        "NSMicrophoneUsageDescription": "Talk with the friends you are playing with. The microphone is only on while you turn it on in Play together."
-      }
+      "notarize": true
     },
     "win": {
       "target": [

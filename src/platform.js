@@ -19,8 +19,6 @@ const androidTablet = /Android/.test(ua) && !/Mobile/.test(ua);
 export const PLATFORM = {
   /** 'electron' | 'tauri' | 'capacitor' inside a packaged app, else null */
   app: bridge?.kind || (W.__TAURI__ ? 'tauri' : W.Capacitor?.isNativePlatform?.() ? 'capacitor' : null),
-  /** a copy from the App Store (the iPhone/iPad app, or a Mac App Store build): those stay solo, with no Play together */
-  store: !!(bridge?.store || W.Capacitor?.isNativePlatform?.()),
   /** added to a home screen (iPad / iPhone / Android) or installed as a web app */
   standalone: !!(W.matchMedia?.('(display-mode: standalone)').matches || W.matchMedia?.('(display-mode: fullscreen)').matches || W.navigator?.standalone),
   iPad, phone, tablet: iPad || androidTablet,

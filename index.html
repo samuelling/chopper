@@ -17,20 +17,6 @@
 // as in Betamax and Redacted, the page is a little taller than the screen and is scrolled up out of the way (src/touch.js).
 (function () { var u = navigator.userAgent; if (/iPhone|iPod/.test(u) && /Safari\//.test(u) && !(navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)) document.documentElement.classList.add('iph'); })();
 </script>
-<script>
-// Visiting a friend's park (src/online.js): for this tab, their park stands in for your own save. Only the park's own
-// records (the run, the harm, the footprint) are swapped; your photos, journal and finds stay yours. Leave the park
-// (or lose the #r- code from the address) and your own park is back, untouched.
-(function () { try {
-  var v = JSON.parse(sessionStorage.getItem('ashland.visit') || 'null'); if (!v || !v.store || location.hash !== '#r-' + v.code) return;
-  window.__visit = v; var K = { 'ashland.run': 1, 'ashland.damage': 1, 'ashland.pressure': 1, 'ashland.usage': 1 }, M = v.store, T = 0;
-  var g = Storage.prototype.getItem, s = Storage.prototype.setItem, r = Storage.prototype.removeItem;
-  var keep = function () { clearTimeout(T); T = setTimeout(function () { try { s.call(sessionStorage, 'ashland.visit', JSON.stringify(v)); } catch (e) {} }, 800); };
-  Storage.prototype.getItem = function (k) { return this === window.localStorage && K[k] ? (k in M ? M[k] : null) : g.call(this, k); };
-  Storage.prototype.setItem = function (k, x) { if (this === window.localStorage && K[k]) { M[k] = String(x); keep(); return; } return s.call(this, k, x); };
-  Storage.prototype.removeItem = function (k) { if (this === window.localStorage && K[k]) { delete M[k]; keep(); return; } return r.call(this, k); };
-} catch (e) {} })();
-</script>
 <style>
   :root { --ink:#2b1d1a; --paper:#f4e6c8; --ember:#d9572b; --gold:#f2b229; --sh1:#d9572b; --sh2:#7b2a1c; }
   :root[data-season=winter] { --sh1:#6fa3cf; --sh2:#2b4a73; --paper:#eef4f8; }
@@ -129,45 +115,6 @@
   .only-mobile { display:none; } body.mobile .only-mobile { display:block; } body.mobile .only-desktop { display:none; }
   .desk-note { margin-top:18px; padding:8px 14px; border:2px solid var(--gold); border-radius:6px; color:var(--gold); font-size:14px; letter-spacing:.08em; max-width:520px; }
   .overlay { overflow-y:auto; touch-action: pan-y; }
-  /* Play together (src/online.js) */
-  #together { position:fixed; inset:0; z-index:80; display:flex; align-items:center; justify-content:center; background:rgba(20,14,16,.55); padding:16px; touch-action:pan-y; pointer-events:auto; }
-  #together.hidden { display:none; } #together [hidden] { display:none !important; }
-  .tg-card { position:relative; width:min(460px, 100%); max-height:calc(100% - 8px); overflow-y:auto; overscroll-behavior:contain; background:#241a1c; border:3px solid var(--paper); border-radius:10px; padding:20px 22px 16px; color:var(--paper); box-shadow:0 10px 0 rgba(0,0,0,.35); text-align:left; }
-  .tg-card h2 { margin:0 0 8px; font-size:26px; letter-spacing:.06em; font-weight:normal; }
-  .tg-x { position:absolute; right:8px; top:6px; width:40px; height:40px; background:none; border:0; color:var(--paper); font-size:26px; cursor:pointer; }
-  .tg-lede, .tg-where { font-size:15px; line-height:1.45; margin:0 0 12px; }
-  .tg-row { display:flex; align-items:center; gap:10px; margin:10px 0; font-size:14px; letter-spacing:.04em; flex-wrap:wrap; }
-  .tg-row input { font:inherit; font-size:16px; padding:7px 10px; border-radius:6px; border:2px solid rgba(244,230,200,.6); background:#1a1214; color:var(--paper); min-width:0; flex:1; }
-  .tg-join input { max-width:9em; text-transform:lowercase; }
-  .tg-cols { display:flex; gap:8px; }
-  .tg-col { width:28px; height:28px; border-radius:50%; border:3px solid transparent; cursor:pointer; padding:0; }
-  .tg-col.on { border-color:var(--paper); }
-  .tg-acts { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0; }
-  .tg-btn { font:inherit; font-size:14px; letter-spacing:.08em; text-transform:uppercase; padding:9px 16px; border-radius:6px; border:2px solid rgba(244,230,200,.7); background:transparent; color:var(--paper); cursor:pointer; }
-  .tg-btn.tg-main { background:rgba(217,87,43,.9); border-color:var(--paper); }
-  .tg-btn.on { background:#3d8a4a; }
-  .tg-code { font-size:14px; opacity:.8; letter-spacing:.08em; }
-  .tg-invite { background:rgba(242,178,41,.14); border:2px solid var(--gold); border-radius:8px; padding:10px 12px; font-size:15px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  .tg-list { list-style:none; margin:8px 0; padding:0; font-size:15px; }
-  .tg-list li { display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid rgba(244,230,200,.15); flex-wrap:wrap; }
-  .tg-list li i { width:14px; height:14px; border-radius:50%; display:inline-block; border:2px solid rgba(0,0,0,.4); }
-  .tg-pa { margin-left:auto; display:flex; gap:6px; }
-  .tg-mini { font:inherit; font-size:12px; padding:4px 9px; border-radius:5px; border:1px solid rgba(244,230,200,.5); background:none; color:var(--paper); cursor:pointer; }
-  .tg-note { min-height:1.2em; font-size:14px; color:var(--gold); margin:6px 0; }
-  .tg-small { font-size:12px; line-height:1.45; opacity:.7; margin:8px 0 0; } .tg-small a { color:inherit; }
-  .tgopen { display:inline-block; }
-  #rangers { position:fixed; inset:0; pointer-events:none; z-index:6; overflow:hidden; }
-  body.ending #rangers { display:none; }
-  .rtag { position:absolute; left:0; top:0; white-space:nowrap; font-size:13px; letter-spacing:.06em; text-shadow:0 2px 0 rgba(30,15,15,.85); text-align:center; will-change:transform; }
-  .rtag b { font-weight:normal; padding:2px 8px; border-radius:10px; background:rgba(30,20,22,.45); }
-  .rtag.talk b { background:rgba(61,138,74,.85); }
-  .rtag i { display:block; font-style:normal; font-size:11px; opacity:.75; }
-  .netchip { position:absolute; left:50%; top:max(8px, env(safe-area-inset-top)); transform:translateX(-50%); pointer-events:auto; font:inherit; font-size:12px; letter-spacing:.08em; color:var(--paper); background:rgba(30,20,22,.55); border:1px solid rgba(244,230,200,.45); border-radius:14px; padding:4px 12px; cursor:pointer; }
-  .netchip i { display:inline-block; width:8px; height:8px; border-radius:50%; background:rgba(244,230,200,.5); margin-right:7px; vertical-align:1px; }
-  .netchip i.live { background:#6fd27f; box-shadow:0 0 6px #6fd27f; }
-  #bTalk { right:max(174px, calc(env(safe-area-inset-right) + 166px)); top:max(14px, env(safe-area-inset-top)); width:44px; height:44px; font-size:10px; letter-spacing:.06em; }
-  #bTalk[hidden] { display:none; } #bTalk.live { background:rgba(61,138,74,.85); }
-
   /* iPhone Safari: 120 px more page than the screen; everything else is fixed, so only Safari's bar notices the scroll */
   html.iph { height:auto; overflow-y:scroll; overscroll-behavior:auto; touch-action:pan-y; }
   html.iph body { height:auto; min-height:calc(100lvh + 120px); overflow:visible; touch-action:pan-y; }

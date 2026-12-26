@@ -58,7 +58,6 @@ import { Birding } from './birding.js';
 import { NightLife, NIGHT } from './nightlife.js';
 import { Goggles, GOGGLES, OWN_KEY, AI_SUB } from './goggles.js';
 import { Pad } from './gamepad.js';
-import { Together } from './online.js';
 import { WaterLife } from './waterlife.js';
 import { Migrants, MIGRANTS } from './migrants.js';
 import { NoticeBoard } from './noticeboard.js';
@@ -198,7 +197,6 @@ async function boot() {
     for (const d of Object.values(chunks.defs)) { d.nearDist *= 0.7; d.farDist *= 0.72; }
   }
   const player = new Player(camera, colliders, renderer.domElement);
-  let together = null;           // friends in the park (src/online.js), made once everything it touches exists
   player.touchMode = MOBILE;
   const sx = parseFloat(params.get('x') ?? SPAWN.x), sz = parseFloat(params.get('z') ?? SPAWN.z);
   player.teleport(sx, sz, parseFloat(params.get('yaw') ?? SPAWN.yaw), parseFloat(params.get('pitch') ?? 0));
@@ -1245,7 +1243,7 @@ async function boot() {
   showP();
   const place = document.getElementById('placeline');
   if (place) place.textContent = `Ashland State Park, Massachusetts — ${SEASON_DEF.place}`;
-  addEventListener('keydown', (e) => { if (RUN.dev && e.code === 'KeyT' && !e.repeat && !together?.online) goToSeason(SEASONS[(SEASONS.indexOf(SEASON) + 1) % 4], player); });
+  addEventListener('keydown', (e) => { if (RUN.dev && e.code === 'KeyT' && !e.repeat) goToSeason(SEASONS[(SEASONS.indexOf(SEASON) + 1) % 4], player); });
 
   // back in fullscreen after a season turn: if the click that restored it did not also capture the mouse, capture it now
   initFullscreen({ mobile: MOBILE, onChange: (fs) => { if (fs && started && !MOBILE && !player.locked && !phoneOn && !interludeOn && ui.els.paused.classList.contains('hidden')) grabMouse(); } });
@@ -1313,7 +1311,7 @@ async function boot() {
   const END_PREVIEW = !!params.get('end') && !RUN.dev;
   const leavePreview = () => { const q = new URLSearchParams(location.search); ['end', 'dcflight', 'cspeed'].forEach((k) => q.delete(k)); location.search = q.toString(); };
   function beginEnding(kind) {
-    if (ending) return; ending = true; endingKind = kind; drone.forceOff(); together?.seasonTurning('end');
+    if (ending) return; ending = true; endingKind = kind; drone.forceOff();
     // the controls and the rest of the play screen fade away as the credits come up (and the touch layer then goes, since
     // while it is on it takes every tap on the page, and the credits' buttons need them)
     document.body.classList.add('ending'); setTimeout(() => touch.hide?.(), 1800);
@@ -1350,7 +1348,7 @@ async function boot() {
   window.__end = beginEnding;
   let maxT = 0, warned = false;
   function checkEndings(dt) {
-    if (ending || RUN.dev || !started || together?.guest) return;   // a guest's endings are the host's park's to reach
+    if (ending || RUN.dev || !started) return;
     // the reservoir gives out: the lake held at half its depth or lower for a minute, and it empties for good.
     // (harm alone is not enough: water measures from the park fund can keep a harmed park's lake up)
     if (PRESSURE.dropLasting >= 0.5) maxT += dt; else maxT = 0;
@@ -1373,7 +1371,7 @@ async function boot() {
   }
   let woodsT = 0, woodsWarned = false, woodsDying = false, woodsHold = 0, woodsHudT = 0, woodsAlive = 1, woodsDeadNow = 0;
   function beginInterlude() {
-    fire.endSeason(); drone.forceOff(); together?.seasonTurning('interlude');
+    fire.endSeason(); drone.forceOff();
     interludeOn = true; document.exitPointerLock?.(); ui.els.paused.classList.add('hidden');
     const ctx = { audio, player, chunks, lake, structures, setWaypoint, explore, mountUsage: (mount, cb) => initUsageUI(mount.parentElement, cb) };
     showInterlude(document.getElementById('interlude'), ctx, (pulse) => {
@@ -1416,7 +1414,7 @@ async function boot() {
   }
   // part one: the season simply turns (the drone carries you on); no interlude until the year is done
   function quietTurn() {
-    interludeOn = true; document.exitPointerLock?.(); together?.seasonTurning('turn');
+    interludeOn = true; document.exitPointerLock?.();
     const felled = []; for (const [key, recs] of chunks.felledByChunk) for (const rec of recs) felled.push({ key, rec });
     RUN.advance({ felled, lake: lake.level, wp: waypoint });
     reloadIntoNext();
@@ -1469,14 +1467,13 @@ async function boot() {
     PRESSURE.update(tdt); checkEndings(tdt);
     if (!RUN.dev && started && player.locked && !interludeOn) {
       const fastDay = ((player.sitting && player.sit > 0.9) || hammock.lying) && arcPhase < 3;
-      if (!together?.guest) RUN.s.played += tdt * (fastDay ? 4 : 1);   // a guest's day is the host's (src/online.js runs it)
+      RUN.s.played += tdt * (fastDay ? 4 : 1);
       timelapse += ((fastDay ? 1 : 0) - timelapse) * Math.min(1, dt * 1.5);                       // eases in and out
       atmosphere.skyUniforms.uCloudOff.value += dt * 0.005 * 14 * timelapse;                     // the clouds race over, like a time-lapse   // sit and wait: the day goes by faster around you (but not the night: sit and watch the stars)
       document.querySelector('#seasonbar i').style.width = `${Math.min(100, RUN.s.played / RUN.len * 100)}%`;
       if ((dayRingT -= dt) <= 0) { dayRingT = 0.5; const d = dayProgress(), r = (dayRing ||= document.querySelector('#bMood .dayring')); if (r) { r.style.setProperty('--day', d.toFixed(4)); r.style.setProperty('--dayc', d >= 0.66 ? 'rgba(150,180,255,.95)' : d >= 0.56 ? 'rgba(255,150,90,.95)' : 'rgba(255,214,140,.95)'); } }   // gold by day, sunset orange, moonlight after dusk
-      if (RUN.s.played >= RUN.len && !together?.guest) (RUN.lastSeason ? beginEnding('life') : RUN.quiet ? quietTurn() : beginInterlude());
+      if (RUN.s.played >= RUN.len) (RUN.lastSeason ? beginEnding('life') : RUN.quiet ? quietTurn() : beginInterlude());
     }
-    together?.update(dt);
     minimap.update(dt); phone.update(); discoveries.update(player.pos); explore.update(dt, player);
     // this season's leads, once you are out in it (a page load is a season)
     if (leadT >= 0 && started && player.locked && (leadT += dt) > 9) { leadT = -1; explore.seasonLeads(RUN.s.n || 0, { clyde: !!(RUN.phaseTwo || RUN.dev) && (Usage.level() ?? 0) >= 0.5 }); }
@@ -1615,15 +1612,7 @@ async function boot() {
   const render = drawFrame;
   // Clear and level a circular building site on demand (hook for the future building mechanic).
   const buildSite = (x, z, r, opts) => { const y = flattenArea(x, z, r, opts); chunks.clearArea(x, z, r + 2); return y; };
-  // Play together is for the web game (and the downloaded Mac app).  Copies from the App Store stay solo.
-  if (!PLATFORM.store) {
-    together = new Together({ scene, camera, player, chunks, fire, poachers, careActs, lake, audio, ui, groundY,
-      state: () => ({ interlude: interludeOn, mode: player.boat ? 'boat' : player.ropeCtl ? 'rope' : hammock.lying ? 'hammock' : droneOn ? 'drone' : player.swimming ? 'swim' : player.sitting ? 'sit' : 'walk' }) });
-    touch.onTalk = () => together.setMic(!together.mic);
-    if (together.guest) document.querySelectorAll('[data-restart], [data-seasons]').forEach((e) => { e.style.display = 'none'; });   // not a guest's to restart or reseason
-    if (together.guest) { const pl = document.getElementById('placeline'); if (pl) pl.textContent = `Visiting ${together.visit.hostName ? together.visit.hostName + '\u2019s' : 'a friend\u2019s'} park \u00b7 Ashland State Park`; }
-  }
-  window.chopper = { together, noticeboard, atmosphere, datacenter, rareplants, clydeNudge, hammock, migrants, waterlife, pad, gog, nightlife, fire, poachers, legends, skipping, forage, sky, birding, cairns, caches, disc, rope, drone, explore, plants, fox, phone, togglePhone, boat, fishing, embark, disembark, careActs, weather, critters, flyers, deer, discoveries, GUIDE, setCameraMode, structures, CARE, PRESSURE, audio, birds, snowTrail, buildSite, flattenArea, editTerrain, MOBILE, touch, render, THREE, scene, camera, renderer, player, chunks, lake, atmosphere, landmarks, water, wildlife, squirrels, fx, step, groundY, sdfAt, setMood };
+  window.chopper = { noticeboard, atmosphere, datacenter, rareplants, clydeNudge, hammock, migrants, waterlife, pad, gog, nightlife, fire, poachers, legends, skipping, forage, sky, birding, cairns, caches, disc, rope, drone, explore, plants, fox, phone, togglePhone, boat, fishing, embark, disembark, careActs, weather, critters, flyers, deer, discoveries, GUIDE, setCameraMode, structures, CARE, PRESSURE, audio, birds, snowTrail, buildSite, flattenArea, editTerrain, MOBILE, touch, render, THREE, scene, camera, renderer, player, chunks, lake, atmosphere, landmarks, water, wildlife, squirrels, fx, step, groundY, sdfAt, setMood };
   window.__ready = true;
   if (!params.has('manual')) requestAnimationFrame(frame);
 }

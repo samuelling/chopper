@@ -100,15 +100,6 @@ separate sandboxed `mas` build target, which can come later). Steam charges $100
 Things to check on a real iPad: frame rate on older models (`setPixelRatio` in `main.js` caps tablets at 1.4), audio
 starting on the first tap, and pointer lock with a trackpad in keyboard-and-mouse mode.
 
-## Play together in the apps
-
-- **App Store (iPhone, iPad, and a Mac App Store build if there ever is one): no.** Those copies stay solo. The game
-  leaves Play together out by itself (`PLATFORM.store`), so an update can be built from `main` as usual, with no
-  microphone permission, no network entitlement and the same "Data Not Collected" answers.
-- **The downloaded Mac app (.dmg): ready, from the next build on.** It has the microphone permission
-  (`NSMicrophoneUsageDescription` in `packaging/electron/package.json`, `com.apple.security.device.audio-input` in
-  `entitlements.mac.plist`). The .dmg that is out now was built in November, before Play together.
-
 ## Before a release
 
 - Choose a licence for the game's own code and art (the repo has none yet; the third-party licences above are fine
