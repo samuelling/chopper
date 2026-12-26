@@ -1,7 +1,7 @@
 {
   "name": "ashland",
   "productName": "Ashland",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "A cel-shaded walk through a lifetime of seasons at Ashland State Park, Massachusetts.",
   "private": true,
   "type": "module",

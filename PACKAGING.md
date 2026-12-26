@@ -100,6 +100,14 @@ separate sandboxed `mas` build target, which can come later). Steam charges $100
 Things to check on a real iPad: frame rate on older models (`setPixelRatio` in `main.js` caps tablets at 1.4), audio
 starting on the first tap, and pointer lock with a trackpad in keyboard-and-mouse mode.
 
+## Play together in the apps
+
+Play together needs the microphone and the network. The iPhone/iPad app's `Info.plist` has `NSMicrophoneUsageDescription`; the Mac apps get it through `extendInfo` in `packaging/electron/package.json`, with `com.apple.security.device.audio-input` in both entitlements files and `com.apple.security.network.client` in the sandboxed Mac App Store one. The privacy manifest still declares no collected data: names and positions pass through the relay in real time and are not stored, and voices go device to device. The App Store privacy answers stay "Data Not Collected". `privacy.html` and `support.html` describe it.
+
+For App Review: invite-only parks (a link or an eight-character code), voice only (no text chat), mute and block per player, a report link (email) in the panel, and the contact address on the support page (Guideline 1.2). A note for the reviewer:
+
+> Play together (title screen or ☰ menu) lets up to six people share one park. To try it on one device: Play together → Open my park shows a code; on a second device or in a browser at samuelling.github.io/chopper, open Play together, enter the code and press Join. MIC turns on voice chat (it is off by default and turns off in the background). Parks are private: only people with the code can join. Each player can be muted or blocked from the panel.
+
 ## Before a release
 
 - Choose a licence for the game's own code and art (the repo has none yet; the third-party licences above are fine

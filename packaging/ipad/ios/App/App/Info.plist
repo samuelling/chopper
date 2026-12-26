@@ -67,6 +67,8 @@
 	<true/>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Talk with the friends you are playing with. The microphone is only on while you turn it on in Play together.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 </dict>

@@ -1,6 +1,6 @@
 {
   "name": "ashland-ipad",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Ashland for iPad (and iPhone) through the App Store, with Capacitor. Needs a Mac with Xcode.",
   "scripts": {
