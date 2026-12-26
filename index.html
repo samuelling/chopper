@@ -12,6 +12,11 @@
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <meta name="theme-color" content="#1c1517">
 <title>Ashland</title>
+<script>
+// iPhone Safari (not the app, not a home-screen copy) makes its address bar small only when the page scrolls, so there,
+// as in Betamax and Redacted, the page is a little taller than the screen and is scrolled up out of the way (src/touch.js).
+(function () { var u = navigator.userAgent; if (/iPhone|iPod/.test(u) && /Safari\//.test(u) && !(navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)) document.documentElement.classList.add('iph'); })();
+</script>
 <style>
   :root { --ink:#2b1d1a; --paper:#f4e6c8; --ember:#d9572b; --gold:#f2b229; --sh1:#d9572b; --sh2:#7b2a1c; }
   :root[data-season=winter] { --sh1:#6fa3cf; --sh2:#2b4a73; --paper:#eef4f8; }
@@ -106,6 +111,9 @@
   .only-mobile { display:none; } body.mobile .only-mobile { display:block; } body.mobile .only-desktop { display:none; }
   .desk-note { margin-top:18px; padding:8px 14px; border:2px solid var(--gold); border-radius:6px; color:var(--gold); font-size:14px; letter-spacing:.08em; max-width:520px; }
   .overlay { overflow-y:auto; touch-action: pan-y; }
+  /* iPhone Safari: 120 px more page than the screen; everything else is fixed, so only Safari's bar notices the scroll */
+  html.iph { height:auto; overflow-y:scroll; overscroll-behavior:auto; touch-action:pan-y; }
+  html.iph body { height:auto; min-height:calc(100lvh + 120px); overflow:visible; touch-action:pan-y; }
   @media (max-height: 520px) {
     .overlay { justify-content:flex-start; padding:14px 18px; }
     .overlay h1 { font-size:46px !important; text-shadow:0 3px 0 var(--sh1), 0 5px 0 var(--sh2); }
@@ -116,6 +124,7 @@
   #touch { position:fixed; inset:0; z-index:4; display:none; pointer-events:none; }
   body.mobile #touch.on { display:block; }
   body.mobile { position:fixed; inset:0; }   /* iOS: the page itself can never scroll, so what is drawn and what is touched stay together */
+  html.iph body.mobile { position:relative; inset:auto; }   /* except iPhone Safari, whose bar needs a page to scroll (above); src/touch.js keeps it parked */
   #stick { position:absolute; left:max(26px, env(safe-area-inset-left)); bottom:max(26px, env(safe-area-inset-bottom)); width:128px; height:128px; border-radius:50%; background:rgba(34,20,22,.35); border:2px solid rgba(244,230,200,.5); }
   #stick i { position:absolute; left:50%; top:50%; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%; background:rgba(244,230,200,.55); border:2px solid rgba(43,29,26,.5); }
   .tbtn { position:absolute; border-radius:50%; background:rgba(34,20,22,.5); border:2px solid rgba(244,230,200,.7); color:var(--paper); display:flex; align-items:center; justify-content:center; font-size:13px; letter-spacing:.12em; text-transform:uppercase; pointer-events:auto; }

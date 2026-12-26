@@ -13,14 +13,30 @@ export class TouchControls {
     const find = (e, id) => [...e.changedTouches].find((t) => t.identifier === id);
     // iOS: after the on-screen keyboard closes (the birth year, a place name, field notes) Safari can leave the page
     // scrolled a little, so the buttons are drawn in one place and hit in another.  Put it back whenever that can happen.
+    // On iPhone Safari (html.iph, see index.html) "put back" means scrolled to the bottom of a page a little taller than the
+    // screen: that scroll is what makes Safari shrink its address bar, as in Betamax and Redacted.
+    const iph = document.documentElement.classList.contains('iph');
+    const park = () => iph ? Math.max(0, (document.scrollingElement || document.documentElement).scrollHeight - innerHeight) : 0;
+    let fingers = 0;
     const unshift = () => {
-      if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
-      for (const el of [document.scrollingElement, document.documentElement, document.body]) if (el && (el.scrollTop || el.scrollLeft)) { el.scrollTop = 0; el.scrollLeft = 0; }
+      const y = park();
+      if (window.scrollX || Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+      for (const el of iph ? [document.body] : [document.scrollingElement, document.documentElement, document.body]) if (el && (el.scrollTop || el.scrollLeft)) { el.scrollTop = 0; el.scrollLeft = 0; }
     };
     this.unshift = unshift;
+    // a finger still scrolling the page (a menu, the title) is left alone; it is put back once it lets go
+    let settle = 0; const later = (ms) => { clearTimeout(settle); settle = setTimeout(() => { if (!fingers) unshift(); else later(200); }, ms); };
+    if (iph) {
+      addEventListener('touchstart', (e) => { fingers = e.touches.length; }, { passive: true, capture: true });
+      for (const t of ['touchend', 'touchcancel']) addEventListener(t, (e) => { fingers = e.touches.length; if (!fingers) later(250); }, { passive: true, capture: true });
+      for (const d of [60, 400, 1200]) setTimeout(unshift, d);
+      addEventListener('load', () => { for (const d of [60, 400, 1200]) setTimeout(unshift, d); });
+      addEventListener('pageshow', () => setTimeout(unshift, 120));
+    }
+    const soon = iph ? () => later(250) : unshift;
     addEventListener('focusout', () => { setTimeout(unshift, 60); setTimeout(unshift, 450); });
-    window.visualViewport?.addEventListener('resize', unshift); window.visualViewport?.addEventListener('scroll', unshift);
-    addEventListener('scroll', unshift); addEventListener('orientationchange', () => setTimeout(unshift, 350)); addEventListener('resize', () => setTimeout(unshift, 100));
+    window.visualViewport?.addEventListener('resize', soon); window.visualViewport?.addEventListener('scroll', soon);
+    addEventListener('scroll', soon); addEventListener('orientationchange', () => setTimeout(unshift, 350)); addEventListener('resize', () => setTimeout(unshift, 100));
     // which button a touch means: the one under it, else the nearest within a fingertip of its edge
     const buttonAt = (x, y) => {
       const el = document.elementFromPoint(x, y), hit = el && el.closest && el.closest('.tbtn');
