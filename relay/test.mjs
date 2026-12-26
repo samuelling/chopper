@@ -32,9 +32,9 @@ host.out({ t: 'snap', to: need.from, data: { run: { n: 5, felled: Array.from({ l
 const snap = await guest.next((m) => m.t === 'snap');
 ok(snap.data.run.n === 5 && snap.data.run.felled.length === 3000, 'a big snapshot reaches the guest');
 
-guest.out({ t: 'st', x: 10, y: 2, z: -40, yaw: 1, pitch: 0, m: 'boat', c: 'rod', talk: true });
+guest.out({ t: 'st', x: 10, y: 2, z: -40, yaw: 1, pitch: 0, m: 'boat', c: 'binoculars', talk: true });
 const st = await host.next((m) => m.t === 'st');
-ok(st.x === 10 && st.m === 'boat' && st.c === 'rod' && st.talk === true, 'positions pass');
+ok(st.x === 10 && st.m === 'boat' && st.c === 'binoculars' && st.talk === true, 'positions pass');
 guest.out({ t: 'ev', k: 'fell', id: 123456, x: 5, z: 6, fx: 1, fz: 2, key: 307 });
 const ev = await host.next((m) => m.t === 'ev');
 ok(ev.k === 'fell' && ev.id === 123456 && ev.key === 307, 'a felled tree passes');
@@ -57,10 +57,16 @@ const back = await open(); await back.next((m) => m.t === 'welcome');
 back.out({ t: 'hello', name: 'Sam', host: true, token: 'abcdefghijklmnop1234' });
 ok((await back.next((m) => m.t === 'you')).host === true, 'the owner can come back as the host');
 
+// the owner opening the park again elsewhere takes it over; the old host is let go
+const again = await open(); await again.next((m) => m.t === 'welcome');
+again.out({ t: 'hello', name: 'Sam', host: true, token: 'abcdefghijklmnop1234' });
+ok((await again.next((m) => m.t === 'you')).host === true, 'the owner reopening the park takes it over');
+const kicked = await new Promise((r) => back.on('close', (c) => r(c)));
+ok(kicked === 4001, 'the stale host is let go');
 const more = []; for (let i = 0; i < 3; i++) { const w = await open(); await w.next((m) => m.t === 'welcome'); more.push(w); }
 const full = await open();
 const code = await new Promise((r) => full.on('close', (c) => r(c)));
 ok(code === 4009, 'a seventh is turned away');
-for (const w of [guest, stranger, back, ...more]) w.close();
+for (const w of [guest, stranger, again, ...more]) w.close();
 console.log('relay ok');
 process.exit(0);

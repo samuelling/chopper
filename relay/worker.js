@@ -2,7 +2,7 @@
 // The host (whoever opened the park, proved by a token kept on their device) holds the park itself: its season,
 // its trees, its fires and its fund. The relay only passes messages: where everyone is, what they did to the park,
 // the host's snapshots of it, and the small setup messages for voice calls. Voices go browser to browser (WebRTC).
-const MAX_PEERS = 6, MAX_BYTES = 8192, SNAP_BYTES = 900000, NAME = 24;
+const MAX_PEERS = 6, MAX_BYTES = 8192, PARK_BYTES = 65536, SNAP_BYTES = 900000, NAME = 24;
 const ROOM = /^[a-z0-9][a-z0-9-]{3,47}$/, TOKEN = /^[a-z0-9]{16,64}$/;
 // what a guest may ask the host to do to the park; the host's game checks each one before it does it
 const EVENTS = new Set(['fell', 'locate', 'out', 'poach', 'plant', 'shore', 'litter', 'wave', 'photo']);
@@ -22,11 +22,12 @@ export function originOk(origin, env) {
 }
 // where someone is and what they are doing: x, y, z in metres, yaw and pitch, and a few states
 const MODES = ['walk', 'boat', 'swim', 'sit', 'drone', 'rope', 'hammock'];
+const CARRY = ['', 'axe', 'rod', 'phone', 'camera', 'binoculars', 'seeds', 'skis', 'drone', 'hammock'];
 function cleanState(s) {
   if (!s || typeof s !== 'object') return null;
   return {
     x: num(s.x, -6000, 6000), y: num(s.y, -200, 400), z: num(s.z, -6000, 6000), yaw: num(s.yaw, -1e4, 1e4), pitch: num(s.pitch, -1.6, 1.6),
-    m: MODES.includes(s.m) ? s.m : 'walk', c: ['', 'axe', 'rod', 'phone', 'camera', 'binoc', 'seeds'].includes(s.c) ? s.c : '', talk: !!s.talk,
+    m: MODES.includes(s.m) ? s.m : 'walk', c: CARRY.includes(s.c) ? s.c : '', talk: !!s.talk,
   };
 }
 function cleanEvent(m) {
@@ -72,7 +73,7 @@ export class Room {
     if (typeof raw !== 'string') return;
     let m; try { m = JSON.parse(raw.length > SNAP_BYTES ? '' : raw); } catch (e) { return; }
     if (!m || typeof m !== 'object') return;
-    if (raw.length > MAX_BYTES && m.t !== 'snap') return;
+    if (raw.length > (m.t === 'snap' ? SNAP_BYTES : m.t === 'park' ? PARK_BYTES : MAX_BYTES)) return;
     const a = ws.deserializeAttachment() || {};
     if (!a.id || a.gone) return;
     // token bucket: 30 messages a second, bursts of 60
@@ -87,7 +88,12 @@ export class Room {
         if (m.host && typeof m.token === 'string' && TOKEN.test(m.token)) {
           const kept = await this.ctx.storage.get('token');
           if (!kept) await this.ctx.storage.put('token', m.token);
-          if ((!kept || kept === m.token) && !this.hostWs()) a.host = true;
+          if (!kept || kept === m.token) {
+            // the owner is back (a reload, or another of their devices): the token proves it, so any stale host goes
+            const old = this.hostWs();
+            if (old && old !== ws) { const oa = old.deserializeAttachment() || {}; oa.host = false; oa.gone = true; try { old.serializeAttachment(oa); old.close(4001, 'Opened elsewhere'); } catch (e) {} for (const w of this.others(old)) if (w !== ws) this.send(w, { t: 'leave', from: oa.id, host: true }); }
+            a.host = true;
+          }
         }
         Object.assign(out, { name: a.name, col: a.col, host: a.host });
         ws.serializeAttachment(a);
