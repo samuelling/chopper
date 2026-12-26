@@ -1,0 +1,16 @@
+name = "ashland-relay"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+# Pages and apps that may connect: the web game, the iPhone/iPad app (Capacitor) and the Mac/Windows app (Electron).
+# "http://localhost:*" matches any port.
+[vars]
+ORIGINS = "https://samuelling.github.io https://linglab.org capacitor://localhost app://ashland http://localhost:* http://127.0.0.1:*"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
